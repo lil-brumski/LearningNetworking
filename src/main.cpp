@@ -1,11 +1,13 @@
 #include <iostream>
 #include <functional>
 #include <thread>
+#include <array>
 
 #include <argparse/argparse.hpp>
 #include <asio.hpp>
 #include <opencv2/opencv.hpp>
 
+class printer;
 class printer {
 private:
 	asio::strand<asio::io_context::executor_type> strand_obj;
@@ -50,7 +52,7 @@ public:
 	}
 };
 
-int main(int argc, char** argv) {
+void First() {
 	asio::io_context io;
 	printer printer_obj(io);
 
@@ -60,4 +62,35 @@ int main(int argc, char** argv) {
 	io.run();
 
 	thread_obj_one.join();
+}
+
+int main(int argc, char** argv) {
+	try {
+		if (argc != 2) {
+			std::cout << ":(" << std::endl;
+			return 1;
+		}
+		asio::io_context io;
+		asio::ip::tcp::resolver r_obj(io);
+		asio::ip::tcp::resolver::results_type endpoints = r_obj.resolve(argv[1], "daytime");
+		asio::ip::tcp::socket socket_var(io);
+		asio::connect(socket_var, endpoints);
+
+		while (true) {
+			std::array<char, 128> data;
+			std::error_code err;
+			size_t length_var = socket_var.read_some(asio::buffer(data), err);
+
+			if (err == asio::error::eof) {
+				break;
+			}
+			else {
+				throw std::system_error(err);
+			}
+		}
+	}
+	catch (const std::exception& error) {
+		std::cerr << error.what() << std::endl;
+	}
+	
 }

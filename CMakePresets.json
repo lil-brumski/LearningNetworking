@@ -38,7 +38,7 @@
       "name": "MSVC_Debug_MDd",
       "configurePreset": "MSVC_Debug_MDd",
       "configuration": "Debug"
-    },
+    }
   ]
  
 }
